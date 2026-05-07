@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARQ-TECH Argentina | Construccion 360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0A0907;--bg2:#111009;--surface:rgba(255,255,255,.03);
+  --white:#FAF8F5;--warm:#C8722A;--warm2:#E8A45A;--warm3:#F5C87A;
+  --sofi:#D4622A;--sofi2:#FF8A4C;--sofi3:rgba(212,98,42,.15);
+  --op:#B8924A;--op2:#E8C87A;--op3:rgba(184,146,74,.15);
+  --retys:#2A6B4A;--retys2:#4ACA8A;--retys3:rgba(42,107,74,.15);
+  --mono:"DM Mono",monospace;--sans:"Space Grotesk",sans-serif;--display:"Bebas Neue",sans-serif;
+  --easing:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--sans);overflow-x:hidden}
+#stage{position:fixed;inset:0;z-index:0;pointer-events:none}
+#bg-canvas{width:100%;height:100%;display:block}
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px;animation:grainShift 1.2s steps(1) infinite}
+@keyframes grainShift{0%{background-position:0 0}16%{background-position:-30px -10px}33%{background-position:10px -20px}50%{background-position:-20px 10px}66%{background-position:30px 5px}83%{background-position:-10px 30px}100%{background-position:20px -30px}}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;transition:all .5s ease}
+nav::before{content:"";position:absolute;inset:0;background:rgba(10,9,7,0);backdrop-filter:blur(0px);transition:all .5s ease;z-index:-1;border-bottom:1px solid rgba(255,255,255,0)}
+nav.scrolled::before{background:rgba(10,9,7,.88);backdrop-filter:blur(24px);border-bottom-color:rgba(255,255,255,.06)}
+.nav-logo{font-family:var(--display);letter-spacing:.1em;font-size:1.25rem;color:var(--white);display:flex;align-items:center;gap:.4rem}
+.nav-logo-dot{width:6px;height:6px;border-radius:50%;background:var(--warm);display:inline-block;animation:navDot 3s infinite}
+@keyframes navDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)}}
+.nav-right{display:flex;align-items:center;gap:.75rem}
+.nav-world-indicator{font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.2);display:none;align-items:center;gap:.5rem;transition:color .4s}
+@media(min-width:480px){.nav-world-indicator{display:flex}}
+.nav-world-indicator .nwi-dot{width:5px;height:5px;border-radius:50%;background:var(--warm);transition:background .4s}
+.nwi-sofi{color:var(--sofi2)!important}.nwi-sofi .nwi-dot{background:var(--sofi2)!important}
+.nwi-op{color:var(--op2)!important}.nwi-op .nwi-dot{background:var(--op2)!important}
+.nwi-retys{color:var(--retys2)!important}.nwi-retys .nwi-dot{background:var(--retys2)!important}
+.nav-cta{display:flex;align-items:center;gap:.45rem;padding:.5rem 1.1rem;background:var(--warm);color:var(--bg);font-family:var(--sans);font-weight:700;font-size:.75rem;border-radius:6px;text-decoration:none;transition:all .25s var(--easing)}
+.nav-cta:hover{background:var(--warm2);transform:scale(1.05)}
+#hero{position:relative;z-index:10;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem 1.5rem 3.5rem;overflow:hidden}
+.split-reveal{overflow:hidden;display:block}
+.split-line{display:block;transform:translateY(110%);animation:splitReveal .85s var(--easing) both}
+@keyframes splitReveal{to{transform:translateY(0)}}
+.hero-pre{font-family:var(--mono);font-size:.62rem;color:var(--warm2);letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;opacity:0;animation:fadeIn .6s .2s both}
+.hero-pre::before{content:"";width:24px;height:1px;background:var(--warm2)}
+.hero-h1{font-family:var(--display);font-size:clamp(3.5rem,13vw,8.5rem);line-height:.88;letter-spacing:.025em;color:var(--white);margin-bottom:1.5rem}
+.h1-stroke{-webkit-text-stroke:1.5px var(--warm);color:transparent}
+.hero-bottom{display:grid;grid-template-columns:1fr;gap:1.5rem;align-items:flex-end;opacity:0;animation:fadeIn .8s .95s both}
+.hero-sub{font-size:.9rem;color:rgba(255,255,255,.45);line-height:1.8;max-width:24rem;font-weight:300}
+.hero-cta-group{display:flex;flex-direction:column;gap:.5rem}
+.hero-scroll{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-top:.75rem}
+.hero-scroll span{font-family:var(--mono);font-size:.55rem;color:rgba(255,255,255,.2);letter-spacing:.12em;writing-mode:vertical-rl}
+.scroll-track{width:1px;height:44px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.scroll-fill{position:absolute;top:-100%;width:100%;height:50%;background:linear-gradient(to bottom,transparent,var(--warm));animation:scrollFill 2s infinite ease-in-out}
+@keyframes scrollFill{0%{top:-50%}100%{top:150%}}
+.btn-primary{display:inline-flex;align-items:center;gap:.6rem;padding:.95rem 1.8rem;background:var(--warm);color:var(--bg);font-family:var(--sans);font-weight:700;font-size:.85rem;border-radius:8px;text-decoration:none;transition:all .3s var(--easing);position:relative;overflow:hidden;border:none;cursor:pointer}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(200,114,42,.35)}
+.btn-outline{display:inline-flex;align-items:center;gap:.6rem;padding:.95rem 1.8rem;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);font-family:var(--sans);font-weight:500;font-size:.85rem;border-radius:8px;text-decoration:none;transition:all .25s ease;cursor:pointer;background:transparent}
+.btn-outline:hover{border-color:rgba(255,255,255,.35);color:var(--white)}
+.marquee-wrap{position:relative;z-index:10;padding:1.5rem 0;border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);overflow:hidden;background:rgba(255,255,255,.015)}
+.marquee-track{display:flex;gap:0;white-space:nowrap;animation:marqueeRun 22s linear infinite}
+.marquee-item{font-family:var(--display);font-size:1.1rem;letter-spacing:.14em;color:rgba(255,255,255,.15);padding:0 2rem;flex-shrink:0}
+.marquee-dot{color:var(--warm);opacity:.4}
+@keyframes marqueeRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#pitch{position:relative;z-index:10;padding:6rem 1.5rem}
+.pitch-grid{display:grid;grid-template-columns:1fr;gap:1px;background:rgba(255,255,255,.06);border-radius:16px;overflow:hidden}
+@media(min-width:600px){.pitch-grid{grid-template-columns:1fr 1fr}}
+.pitch-cell{background:var(--bg2);padding:2rem 1.5rem;position:relative;overflow:hidden;transition:background .3s}
+.pitch-cell:hover{background:rgba(255,255,255,.025)}
+.pitch-cell-num{font-family:var(--display);font-size:3.5rem;color:rgba(255,255,255,.04);position:absolute;top:.5rem;right:1rem;line-height:1}
+.pitch-cell-icon{font-size:1.4rem;margin-bottom:.75rem}
+.pitch-cell-title{font-family:var(--display);font-size:1.2rem;letter-spacing:.06em;color:var(--white);margin-bottom:.5rem}
+.pitch-cell-body{font-size:.8rem;color:rgba(255,255,255,.38);line-height:1.7;font-weight:300}
+.pitch-cell-bar{position:absolute;bottom:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--easing)}
+.pitch-cell:hover .pitch-cell-bar{transform:scaleX(1)}
+.bar-sofi{background:linear-gradient(to right,var(--sofi),var(--sofi2))}.bar-op{background:linear-gradient(to right,var(--op),var(--op2))}.bar-retys{background:linear-gradient(to right,var(--retys),var(--retys2))}.bar-warm{background:linear-gradient(to right,var(--warm),var(--warm3))}
+.sh{position:relative;z-index:10;padding:5rem 1.5rem 2rem}
+.sh-label{font-family:var(--mono);font-size:.6rem;color:var(--warm2);letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.sh-label::before{content:"";width:18px;height:1px;background:var(--warm2)}
+.sh-title{font-family:var(--display);font-size:clamp(2.2rem,8vw,5rem);line-height:.88;letter-spacing:.03em;color:var(--white)}
+.sh-title em{font-style:normal;color:var(--warm)}
+.v-selector{position:relative;z-index:10;padding:0 1.5rem 2rem;display:flex;flex-direction:column;gap:.5rem}
+.v-strip{position:relative;overflow:hidden;cursor:pointer;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:var(--surface);padding:1.5rem;transition:all .5s var(--easing);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.25rem}
+.v-strip::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s;background:var(--strip-bg,rgba(212,98,42,.06))}
+.v-strip.active::before{opacity:1}
+.v-strip.active{border-color:var(--strip-col,rgba(212,98,42,.3))}
+.v-strip-num{font-family:var(--display);font-size:2.2rem;line-height:1;color:rgba(255,255,255,.08);transition:color .4s,transform .4s;flex-shrink:0}
+.v-strip.active .v-strip-num{color:var(--strip-col2,var(--sofi2));transform:scale(1.05)}
+.v-strip-info{min-width:0}
+.v-strip-tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:.3rem;transition:color .3s}
+.v-strip.active .v-strip-tag{color:var(--strip-col2,var(--sofi2))}
+.v-strip-name{font-family:var(--display);font-size:clamp(1.4rem,5vw,2rem);letter-spacing:.04em;color:rgba(255,255,255,.5);line-height:1;transition:color .3s}
+.v-strip.active .v-strip-name{color:var(--white)}
+.v-strip-sub{font-size:.78rem;color:rgba(255,255,255,.25);margin-top:.25rem;line-height:1.4;transition:color .3s;display:none}
+.v-strip.active .v-strip-sub{display:block;color:rgba(255,255,255,.4)}
+.v-strip-arrow{font-size:1.4rem;color:rgba(255,255,255,.15);transition:all .4s var(--easing);flex-shrink:0}
+.v-strip.active .v-strip-arrow{color:var(--strip-col2,var(--sofi2));transform:rotate(90deg)}
+.v-strip-progress{position:absolute;bottom:0;left:0;height:2px;width:0;transition:width 0s,background .4s}
+.v-strip.active .v-strip-progress{transition:width 8s linear,background .4s}
+.vs-sofi{--strip-bg:rgba(212,98,42,.06);--strip-col:rgba(212,98,42,.3);--strip-col2:var(--sofi2)}
+.vs-sofi .v-strip-progress{background:linear-gradient(to right,var(--sofi),var(--sofi2))}
+.vs-op{--strip-bg:rgba(184,146,74,.06);--strip-col:rgba(184,146,74,.3);--strip-col2:var(--op2)}
+.vs-op .v-strip-progress{background:linear-gradient(to right,var(--op),var(--op2))}
+.vs-retys{--strip-bg:rgba(42,107,74,.06);--strip-col:rgba(42,107,74,.3);--strip-col2:var(--retys2)}
+.vs-retys .v-strip-progress{background:linear-gradient(to right,var(--retys),var(--retys2))}
+.v-panel{display:none;position:relative;z-index:10;animation:panelReveal .55s var(--easing) both}
+.v-panel.visible{display:block}
+@keyframes panelReveal{from{opacity:0;transform:translateY(20px) scale(.99)}to{opacity:1;transform:none}}
+.panel-hero{position:relative;overflow:hidden;min-height:80svh;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem 1.5rem 3rem}
+.ph-glow{position:absolute;width:60vmax;height:60vmax;border-radius:50%;top:-20vmax;right:-20vmax;pointer-events:none;filter:blur(80px);opacity:.12}
+#sofi-panel .ph-glow{background:radial-gradient(circle,var(--sofi),transparent 70%)}
+#op-panel .ph-glow{background:radial-gradient(circle,var(--op),transparent 70%)}
+#retys-panel .ph-glow{background:radial-gradient(circle,var(--retys),transparent 70%)}
+.ph-num{position:absolute;bottom:1rem;right:1rem;font-family:var(--display);font-size:clamp(8rem,28vw,18rem);line-height:1;color:rgba(255,255,255,.03);pointer-events:none}
+.ph-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .85rem;border-radius:4px;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.85rem;border:1px solid}
+#sofi-panel .ph-badge{background:rgba(212,98,42,.12);border-color:rgba(212,98,42,.3);color:var(--sofi2)}
+#op-panel .ph-badge{background:rgba(184,146,74,.12);border-color:rgba(184,146,74,.3);color:var(--op2)}
+#retys-panel .ph-badge{background:rgba(42,107,74,.12);border-color:rgba(42,107,74,.3);color:var(--retys2)}
+.ph-title{font-family:var(--display);font-size:clamp(3.5rem,13vw,8rem);line-height:.88;letter-spacing:.03em;color:var(--white);margin-bottom:.8rem}
+.ph-tagline{font-size:.92rem;color:rgba(255,255,255,.42);line-height:1.75;max-width:28rem;font-weight:300;margin-bottom:1.5rem}
+.ig-link{display:inline-flex;align-items:center;gap:.45rem;padding:.38rem .88rem;border-radius:6px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.4);text-decoration:none;transition:all .25s ease;margin-bottom:1.2rem}
+.ig-link svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.ig-link:hover{border-color:rgba(255,255,255,.22);color:var(--white);background:rgba(255,255,255,.06)}
+.resp-pill{display:inline-flex;align-items:center;gap:.85rem;padding:.8rem 1.1rem;border-radius:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);backdrop-filter:blur(12px)}
+.resp-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
+.resp-name{font-weight:600;font-size:.85rem;color:var(--white);margin-bottom:.1rem}
+.resp-role{font-size:.7rem;color:rgba(255,255,255,.3);font-family:var(--mono)}
+.resp-badge{margin-left:auto;padding:.18rem .52rem;border-radius:4px;font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase}
+#sofi-panel .resp-badge{background:rgba(212,98,42,.15);color:var(--sofi2)}
+#op-panel .resp-badge{background:rgba(184,146,74,.15);color:var(--op2)}
+#retys-panel .resp-badge{background:rgba(42,107,74,.15);color:var(--retys2)}
+.kws{display:flex;flex-wrap:wrap;gap:.38rem;padding:0 1.5rem;margin-bottom:2rem}
+.kw{padding:.26rem .68rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;border:1px solid}
+#sofi-panel .kw{border-color:rgba(212,98,42,.2);color:rgba(255,138,76,.65);background:rgba(212,98,42,.05)}
+#op-panel .kw{border-color:rgba(184,146,74,.2);color:rgba(232,200,122,.65);background:rgba(184,146,74,.05)}
+#retys-panel .kw{border-color:rgba(42,107,74,.2);color:rgba(74,202,138,.65);background:rgba(42,107,74,.05)}
+.services-wrap{padding:0 1.5rem 2.5rem}
+.services-label{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.services-label::before{content:"";width:14px;height:1px;background:rgba(255,255,255,.2)}
+.svc-list{display:flex;flex-direction:column;gap:2px}
+.svc-item{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:10px;display:grid;grid-template-columns:3rem 1fr;overflow:hidden;transition:all .25s ease;position:relative}
+.svc-item:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.svc-item::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;opacity:0;transition:opacity .25s}
+.svc-item:hover::after{opacity:1}
+#sofi-panel .svc-item::after{background:var(--sofi)}
+#op-panel .svc-item::after{background:var(--op)}
+#retys-panel .svc-item::after{background:var(--retys2)}
+.svc-icon-col{display:flex;align-items:center;justify-content:center;font-size:1.1rem;padding:1.1rem .5rem;background:rgba(255,255,255,.02);border-right:1px solid rgba(255,255,255,.04)}
+.svc-content{padding:1rem 1.1rem}
+.svc-title{font-weight:600;font-size:.88rem;color:var(--white);margin-bottom:.3rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.svc-body{font-size:.78rem;color:rgba(255,255,255,.35);line-height:1.65}
+.prox-badge{display:inline-flex;align-items:center;gap:.28rem;padding:.14rem .48rem;border-radius:3px;font-family:var(--mono);font-size:.52rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;background:rgba(200,114,42,.12);color:var(--warm2);border:1px solid rgba(200,114,42,.22);white-space:nowrap}
+.prox-badge::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--warm2);animation:blinkDot 1.4s infinite}
+@keyframes blinkDot{0%,100%{opacity:1}50%{opacity:.15}}
+.faq-wrap{padding:0 1.5rem 2.5rem}
+.faq-item{border-bottom:1px solid rgba(255,255,255,.05)}
+.faq-q{width:100%;background:none;border:none;cursor:pointer;padding:.95rem 0;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left}
+.faq-qt{font-weight:600;font-size:.85rem;color:rgba(255,255,255,.6);transition:color .2s;font-family:var(--sans)}
+.faq-q:hover .faq-qt{color:var(--white)}
+.faq-plus{font-size:1rem;color:rgba(255,255,255,.22);transition:transform .3s,color .3s;flex-shrink:0;font-family:var(--mono);line-height:1}
+.faq-item.open .faq-plus{transform:rotate(45deg)}
+#sofi-panel .faq-item.open .faq-plus{color:var(--sofi2)}
+#op-panel .faq-item.open .faq-plus{color:var(--op2)}
+#retys-panel .faq-item.open .faq-plus{color:var(--retys2)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .38s ease,padding .3s;font-size:.8rem;color:rgba(255,255,255,.35);line-height:1.78;font-weight:300}
+.faq-item.open .faq-a{max-height:220px;padding-bottom:.9rem}
+.panel-cta{margin:0 1.5rem 3rem;border-radius:14px;padding:2.5rem 2rem;position:relative;overflow:hidden}
+.pcta-bg{position:absolute;inset:0;z-index:0}
+#sofi-panel .panel-cta{border:1px solid rgba(212,98,42,.18)}
+#op-panel .panel-cta{border:1px solid rgba(184,146,74,.18)}
+#retys-panel .panel-cta{border:1px solid rgba(42,107,74,.18)}
+#sofi-panel .pcta-bg{background:radial-gradient(ellipse at top left,rgba(212,98,42,.12) 0%,transparent 70%)}
+#op-panel .pcta-bg{background:radial-gradient(ellipse at top left,rgba(184,146,74,.12) 0%,transparent 70%)}
+#retys-panel .pcta-bg{background:radial-gradient(ellipse at top left,rgba(42,107,74,.12) 0%,transparent 70%)}
+.pcta-content{position:relative;z-index:1;display:flex;flex-direction:column;gap:1rem}
+.pcta-h{font-family:var(--display);font-size:clamp(2rem,7vw,3.5rem);letter-spacing:.04em;color:var(--white);line-height:.9}
+.pcta-p{font-size:.83rem;color:rgba(255,255,255,.38);line-height:1.68;font-weight:300}
+.btn-wa{display:inline-flex;align-items:center;gap:.55rem;padding:.9rem 1.7rem;border-radius:8px;font-family:var(--sans);font-weight:700;font-size:.84rem;text-decoration:none;color:var(--bg);align-self:flex-start;transition:all .3s var(--easing);position:relative;overflow:hidden}
+.btn-wa:hover{transform:translateY(-2px) scale(1.03)}
+.wa-sofi{background:var(--sofi)}.wa-sofi:hover{box-shadow:0 10px 35px rgba(212,98,42,.45)}
+.wa-op{background:var(--op)}.wa-op:hover{box-shadow:0 10px 35px rgba(184,146,74,.45)}
+.wa-retys{background:var(--retys)}.wa-retys:hover{box-shadow:0 10px 35px rgba(42,107,74,.45)}
+#ecosystem{position:relative;z-index:10;padding:5rem 1.5rem}
+.eco-label{font-family:var(--mono);font-size:.6rem;color:var(--warm2);letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.eco-label::before{content:"";width:18px;height:1px;background:var(--warm2)}
+.eco-title{font-family:var(--display);font-size:clamp(2rem,7vw,4rem);line-height:.9;letter-spacing:.03em;color:var(--white);margin-bottom:.8rem}
+.eco-sub{font-size:.88rem;color:rgba(255,255,255,.38);line-height:1.7;margin-bottom:2.5rem;max-width:28rem;font-weight:300}
+.eco-cards{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden}
+.eco-card{background:var(--bg2);padding:1.5rem;display:flex;gap:1.25rem;align-items:flex-start;transition:background .25s;position:relative;overflow:hidden}
+.eco-card:hover{background:rgba(255,255,255,.02)}
+.eco-num{font-family:var(--display);font-size:3rem;color:rgba(255,255,255,.05);line-height:1;flex-shrink:0;transition:color .3s}
+.eco-card:hover .eco-num{color:rgba(255,255,255,.08)}
+.eco-text h3{font-weight:600;font-size:.92rem;color:rgba(255,255,255,.65);margin-bottom:.35rem;line-height:1.3}
+.eco-text p{font-size:.79rem;color:rgba(255,255,255,.3);line-height:1.68;font-weight:300}
+footer{position:relative;z-index:10;padding:5rem 1.5rem 3rem;border-top:1px solid rgba(255,255,255,.05);overflow:hidden}
+.footer-big{font-family:var(--display);font-size:clamp(4rem,18vw,11rem);letter-spacing:.02em;color:rgba(255,255,255,.03);line-height:1;margin-bottom:3rem;user-select:none}
+.footer-big span{color:rgba(200,114,42,.06)}
+.footer-cols{display:grid;grid-template-columns:1fr;gap:2rem;margin-bottom:3rem}
+.footer-brand{border-top:1px solid rgba(255,255,255,.07);padding-top:1.25rem}
+.footer-brand-title{font-family:var(--display);font-size:1rem;letter-spacing:.08em;margin-bottom:.3rem}
+.sofi-c .footer-brand-title{color:var(--sofi2)}.op-c .footer-brand-title{color:var(--op2)}.retys-c .footer-brand-title{color:var(--retys2)}
+.footer-brand-desc{font-size:.72rem;color:rgba(255,255,255,.22);font-family:var(--mono)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.04)}
+.footer-legal{font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.18)}
+.footer-tag{font-family:var(--mono);font-size:.62rem;color:rgba(200,114,42,.35)}
+.wa-float{position:fixed;bottom:1.5rem;right:1.5rem;z-index:600;width:52px;height:52px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(37,211,102,.4);text-decoration:none;transition:all .3s var(--easing);animation:floatIn 1s 2s both}
+.wa-float:hover{transform:scale(1.12)}
+.wa-float svg{width:24px;height:24px;fill:white}
+.wa-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(37,211,102,.35);animation:waPulse 2.8s infinite}
+@keyframes waPulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.65);opacity:0}}
+@keyframes floatIn{from{opacity:0;transform:scale(.3) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0deg)}}
+.rule-warm{height:1px;background:linear-gradient(to right,transparent,rgba(200,114,42,.25),transparent)}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.r1{transition-delay:.08s}.r2{transition-delay:.16s}.r3{transition-delay:.24s}
+#stats{position:relative;z-index:10;padding:0 1.5rem}
+.stats-wrap{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.015);backdrop-filter:blur(12px)}
+.stat-cell{padding:1.5rem 1rem;text-align:center;border-right:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+.stat-cell:last-child{border-right:none}
+.stat-cell::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:1.5px;background:var(--warm);transition:width .4s}
+.stat-cell:hover::after{width:60%}
+.stat-n{font-family:var(--display);font-size:3rem;color:var(--warm);line-height:1;letter-spacing:.04em}
+.stat-l{font-family:var(--mono);font-size:.58rem;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;margin-top:.2rem}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(min-width:600px){.footer-cols{grid-template-columns:repeat(3,1fr)}.hero-bottom{grid-template-columns:1fr 1fr}.hero-cta-group{flex-direction:row;align-items:center}.pitch-grid{grid-template-columns:1fr 1fr}}
+</style>
+
+<script>
+
+function svc(icon, title, body, prox=false){
+  const badge = prox ? ' <span class="prox-badge">Proximamente</span>' : '';
+  return `<div class="svc-item">
+    <div class="svc-icon-col">${icon}</div>
+    <div class="svc-content">
+      <div class="svc-title">${title}${badge}</div>
+      <div class="svc-body">${body}</div>
+    </div>
+  </div>`;
+}
+
+function toggleFaq(btn){
+  const item = btn.closest('.faq-item');
+  item.classList.toggle('open');
+}
+
+function faq(q, a){
+  return `<div class="faq-item">
+    <button class="faq-q" onclick="toggleFaq(this)">
+      <span class="faq-qt">${q}</span>
+      <span class="faq-plus">+</span>
+    </button>
+    <div class="faq-a">${a}</div>
+  </div>`;
+}
+
+/*document.addEventListener('DOMContentLoaded', () => {
+
+  const svcList = document.querySelector('.svc-list');
+
+  svcList.innerHTML += svc(
+    "✏️",
+    "Asesoria Integral de Interiorismo",
+    "Plano de distribución..."
+  );
+
+  svcList.innerHTML += svc(
+    "🪵",
+    "Muebles a Medida",
+    "Fabricación premium..."
+  );
+
+  const faqList = document.querySelector('.faq-list');
+
+  faqList.innerHTML += faq(
+    "¿Trabajan en Córdoba?",
+    "Sí, trabajamos en toda Córdoba."
+  );
+
+});
+*/
+</script>
+
+
+<body>
+<div id="stage"><canvas id="bg-canvas"></canvas></div>
+<div id="grain"></div>
+
+<a href="https://wa.me/5493541000000?text=Hola%20ARQ-TECH" class="wa-float" target="_blank" aria-label="WhatsApp"><div class="wa-ring"></div>
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<nav id="nav">
+  <div class="nav-logo">ARQ<span class="nav-logo-dot"></span>TECH</div>
+  <div class="nav-right">
+    <div class="nav-world-indicator" id="nwi"><span class="nwi-dot"></span><span id="nwi-text">Construccion</span></div>
+    <a href="https://wa.me/5493541000000" class="nav-cta" target="_blank">Consultar &rarr;</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-pre">Firma integral en construccion &mdash; Cordoba, Argentina</div>
+  <h1 class="hero-h1">
+    <span class="split-reveal"><span class="split-line" style="animation-delay:.45s">TU OBRA,</span></span>
+    <span class="split-reveal"><span class="split-line h1-stroke" style="animation-delay:.58s">COMPLETA.</span></span>
+    <span class="split-reveal"><span class="split-line" style="animation-delay:.71s">DE INICIO</span></span>
+    <span class="split-reveal"><span class="split-line" style="animation-delay:.84s">A FIN.</span></span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-sub">Estructura, diseno e inteligencia bajo un mismo ecosistema. Desde los cimientos hasta domotica avanzada &mdash; somos la unica firma que acompana cada etapa de tu proyecto. Servicio integral, llave en mano.</p>
+    <div class="hero-cta-group">
+      <a href="#verticales" class="btn-primary">Ver servicios &darr;</a>
+      <a href="#pitch" class="btn-outline">Como funciona</a>
+      <div class="hero-scroll"><div class="scroll-track"><div class="scroll-fill"></div></div><span>scroll</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap"><div class="marquee-track">
+  <span class="marquee-item">STEEL FRAMING</span><span class="marquee-item marquee-dot">&#9632;</span><span class="marquee-item">INTERIORISMO</span><span class="marquee-item marquee-dot">&#9632;</span><span class="marquee-item">DOMOTICA</span><span class="marquee-item marquee-dot">&#9632;</span><span class="marquee-item">CONSTRUCCION 360</span><span class="marquee-item marquee-dot">&#9632;</span><span class="marquee-item">ARQ-TECH</span><span class="marquee-item marquee-dot">&#9632;</span>
+</div></div>
+
+<section id="stats">
+  <div class="stats-wrap reveal">
+    <div class="stat-cell"><div class="stat-n">3</div><div class="stat-l">Verticales</div></div>
+    <div class="stat-cell"><div class="stat-n">360&deg;</div><div class="stat-l">Cobertura</div></div>
+    <div class="stat-cell"><div class="stat-n">1</div><div class="stat-l">Contacto</div></div>
+  </div>
+</section>
+
+<div class="rule-warm" style="margin:3.5rem 0"></div>
+
+<section id="pitch" class="reveal">
+  <div class="sh" style="padding-top:0">
+    <div class="sh-label">El ecosistema ARQ-TECH</div>
+    <h2 class="sh-title">UN SOLO<br/>PUNTO DE<br/><em>CONTACTO.</em></h2>
+  </div>
+  <div class="pitch-grid">
+    <div class="pitch-cell r1 reveal">
+      <div class="pitch-cell-num">01</div>
+      <div class="pitch-cell-icon">&#127959;&#65039;</div>
+      <div class="pitch-cell-title">ESTRUCTURA</div>
+      <div class="pitch-cell-body">Sofia Bringas disena y construye la estructura con tecnologia de obra en seco. Velocidad, precision y eficiencia desde el primer dia. 60% menos tiempo que el ladrillo.</div>
+      <div class="pitch-cell-bar bar-sofi"></div>
+    </div>
+    <div class="pitch-cell r2 reveal">
+      <div class="pitch-cell-num">02</div>
+      <div class="pitch-cell-icon">&#127968;</div>
+      <div class="pitch-cell-title">IDENTIDAD</div>
+      <div class="pitch-cell-body">OP Studio transforma el espacio con diseno de autor y muebles a medida directo de fabrica. Tu hogar, tu identidad. Hasta 35% de ahorro frente a mueblerias.</div>
+      <div class="pitch-cell-bar bar-op"></div>
+    </div>
+    <div class="pitch-cell r3 reveal">
+      <div class="pitch-cell-num">03</div>
+      <div class="pitch-cell-icon">&#9889;</div>
+      <div class="pitch-cell-title">INTELIGENCIA</div>
+      <div class="pitch-cell-body">RETYS convierte la obra en una experiencia habitable inteligente. Control total desde tu celular: iluminacion, seguridad, confort.</div>
+      <div class="pitch-cell-bar bar-retys"></div>
+    </div>
+    <div class="pitch-cell reveal">
+      <div class="pitch-cell-num">360</div>
+      <div class="pitch-cell-icon">&#128279;</div>
+      <div class="pitch-cell-title">LLAVE EN MANO</div>
+      <div class="pitch-cell-body">Podes contratarnos por etapas o como solucion integral. En ambos casos, un equipo experto que conoce tu proyecto de punta a punta sin fricciones.</div>
+      <div class="pitch-cell-bar bar-warm"></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule-warm" style="margin:3rem 0"></div>
+
+<section id="verticales" style="position:relative;z-index:10">
+  <div class="sh">
+    <div class="sh-label">Nuestras verticales</div>
+    <h2 class="sh-title reveal">ELEGI TU<br/>SERVICIO</h2>
+  </div>
+
+  <div class="v-selector">
+    <div class="v-strip vs-sofi active" onclick="switchV('sofi',this)" data-v="sofi">
+      <div class="v-strip-num">01</div>
+      <div class="v-strip-info">
+        <div class="v-strip-tag">ARQ-TECH Construccion</div>
+        <div class="v-strip-name">SOFIA BRINGAS</div>
+        <div class="v-strip-sub">Steel Framing &amp; Obra en Seco &mdash; 60% menos tiempo que el ladrillo.</div>
+      </div>
+      <div class="v-strip-arrow">&#8594;</div>
+      <div class="v-strip-progress"></div>
+    </div>
+    <div class="v-strip vs-op" onclick="switchV('op',this)" data-v="op">
+      <div class="v-strip-num">02</div>
+      <div class="v-strip-info">
+        <div class="v-strip-tag">ARQ-TECH Interiorismo</div>
+        <div class="v-strip-name">OP STUDIO</div>
+        <div class="v-strip-sub">Diseno de autor + muebles a medida directo de fabrica.</div>
+      </div>
+      <div class="v-strip-arrow">&#8594;</div>
+      <div class="v-strip-progress"></div>
+    </div>
+    <div class="v-strip vs-retys" onclick="switchV('retys',this)" data-v="retys">
+      <div class="v-strip-num">03</div>
+      <div class="v-strip-info">
+        <div class="v-strip-tag">ARQ-TECH Domotica</div>
+        <div class="v-strip-name">RETYS</div>
+        <div class="v-strip-sub">La tecnologia que convierte una obra en experiencia inteligente.</div>
+      </div>
+      <div class="v-strip-arrow">&#8594;</div>
+      <div class="v-strip-progress"></div>
+    </div>
+  </div>
+
+      <div id="detail-panel"></div>
+
+
+  <!-- SOFI PANEL -->
+  <div id="sofi-panel" class="v-panel visible">
+    <div class="panel-hero">
+      <div class="ph-glow"></div>
+      <div class="ph-num">01</div>
+      <div class="ph-badge">ARQ-TECH | Construccion</div>
+      <h2 class="ph-title">SOFIA<br/>BRINGAS<br/><span style="color:var(--sofi2)">ARQ.</span></h2>
+      <p class="ph-tagline">Cimientos y construccion avanzada en Steel Framing. Eficiencia y rapidez como base del proyecto &mdash; 60% menos tiempo que el ladrillo tradicional.</p>
+      <a href="https://instagram.com/sofibringasarq" target="_blank" class="ig-link">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @sofibringasarq</a>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128119;&#8205;&#9877;&#65039;</div>
+        <div><div class="resp-name">Sofia Bringas</div><div class="resp-role">Arq. / Steel Framing &amp; Obra en Seco</div></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws"><span class="kw">#SteelFraming</span><span class="kw">#ObraEnSeco</span><span class="kw">#VillaCarlosPaz</span><span class="kw">#Sustentable</span><span class="kw">#ConstruccionRapida</span><span class="kw">#ArquitecturaModerna</span></div>
+    <div class="services-wrap">
+      <div class="services-label">Servicios</div>
+      <div class="svc-list">
+      </div>
+    </div>
+    <div class="faq-wrap">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-list">
+      </div>
+    </div>
+    <div class="panel-cta"><div class="pcta-bg"></div><div class="pcta-content">
+      <div class="pcta-h">LISTO PARA<br/>CONSTRUIR?</div>
+      <p class="pcta-p">Consultanos sin compromiso. Te respondemos en menos de 2 horas habiles.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20Sofia" class="btn-wa wa-sofi" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con Sofia</a>
+    </div></div>
+  </div>
+
+  <!-- OP PANEL -->
+  <div id="op-panel" class="v-panel">
+    <div class="panel-hero">
+      <div class="ph-glow"></div>
+      <div class="ph-num">02</div>
+      <div class="ph-badge">ARQ-TECH | Interiorismo</div>
+      <h2 class="ph-title">OP<br/>STUDIO<br/><span style="color:var(--op2)">DESIGN.</span></h2>
+      <p class="ph-tagline">Interiorismo emocional y mobiliario a medida. El valor del diseno personalizado con costo optimizado &mdash; directo de fabrica, sin intermediarios.</p>
+      <a href="https://instagram.com/op.arq.interiordesign" target="_blank" class="ig-link">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @op.arq.interiordesign</a>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128105;&#8205;&#127912;</div>
+        <div><div class="resp-name">Pau Ocana</div><div class="resp-role">Arq. de Interiores / Muebles a Medida</div></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws"><span class="kw">#InteriorismoCordoba</span><span class="kw">#MueblesAMedida</span><span class="kw">#Render3D</span><span class="kw">#DisenodeAutor</span><span class="kw">#Online</span><span class="kw">#HomeStaging</span></div>
+    <div class="services-wrap">
+      <div class="services-label">Servicios</div>
+      <div class="svc-list"></div>
+    </div>
+    <div class="faq-wrap">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-list"></div>
+    </div>
+    <div class="panel-cta"><div class="pcta-bg"></div><div class="pcta-content">
+      <div class="pcta-h">QUERES VER TU<br/>ESPACIO NUEVO?</div>
+      <p class="pcta-p">Pedi tu render 3D gratis para el primer ambiente. Sin compromiso.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20OP%20Studio" class="btn-wa wa-op" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con OP Studio</a>
+    </div></div>
+  </div>
+
+  <!-- RETYS PANEL -->
+  <div id="retys-panel" class="v-panel">
+    <div class="panel-hero">
+      <div class="ph-glow"></div>
+      <div class="ph-num">03</div>
+      <div class="ph-badge">ARQ-TECH | Domotica</div>
+      <h2 class="ph-title">RETYS<br/><span style="color:var(--retys2)">SMART.</span></h2>
+      <p class="ph-tagline">La tecnologia que convierte una obra en una experiencia habitable inteligente. Domotica de vanguardia, control total desde tu celular.</p>
+      <a href="https://instagram.com/retys.domotica" target="_blank" class="ig-link">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @retys.domotica</a>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128104;&#8205;&#128187;</div>
+        <div><div class="resp-name">Equipo RETYS</div><div class="resp-role">Ingenieria / Domotica / Integracion Inteligente</div></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws"><span class="kw">#Domotica</span><span class="kw">#CasaInteligente</span><span class="kw">#SmartHome</span><span class="kw">#SeguridadHogar</span><span class="kw">#EficienciaEnergetica</span><span class="kw">#ConfortDigital</span></div>
+    <div class="services-wrap">
+      <div class="services-label">Servicios</div>
+      <div class="svc-list"></div>
+    </div>
+    <div class="faq-wrap">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-list"></div>
+    </div>
+    <div class="panel-cta"><div class="pcta-bg"></div><div class="pcta-content">
+      <div class="pcta-h">TU CASA AUN<br/>NO ES SMART?</div>
+      <p class="pcta-p">Consulta sin cargo. Evaluamos tu espacio y te proponemos la solucion ideal.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20RETYS" class="btn-wa wa-retys" target="_blank">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con RETYS</a>
+    </div></div>
+  </div>
+</section>
+
+<div class="rule-warm"></div>
+
+<section id="ecosystem">
+  <div class="eco-label">Sinergia 360</div>
+  <div class="eco-title reveal">MAS AHORRO<br/>COMBINADO.</div>
+  <p class="eco-sub reveal r1">El ecosistema ARQ-TECH esta disenado para que cada vertical potencie a las demas. Estas son las sinergias mas valoradas por nuestros clientes.</p>
+  <div class="eco-cards reveal r2">
+    <div class="eco-card"><div class="eco-num">01</div><div class="eco-text"><h3>Construccion + Domotica = 10% OFF</h3><p>Si construis con Sofia Bringas, obtenes un 10% de descuento en la instalacion de domotica RETYS y coordinacion electrica desde el inicio de la obra.</p></div></div>
+    <div class="eco-card"><div class="eco-num">02</div><div class="eco-text"><h3>Interiorismo + Domotica = Espacios Vivos</h3><p>OP Studio integra escenas de iluminacion inteligente de RETYS en cada diseno. Tu living no solo se ve hermoso, responde a vos.</p></div></div>
+    <div class="eco-card"><div class="eco-num">03</div><div class="eco-text"><h3>Llave en Mano Total</h3><p>Construis, decoras y automatizas con un unico equipo coordinado. Un proyecto, un interlocutor, cero fricciones entre etapas.</p></div></div>
+  </div>
+</section>
+
+<div class="rule-warm"></div>
+
+<footer>
+  <div class="footer-big">ARQ<span>-TECH</span></div>
+  <div class="footer-cols">
+    <div class="footer-brand sofi-c"><div class="footer-brand-title">CONSTRUCCION</div><div class="footer-brand-desc">Sofia Bringas &mdash; Steel Framing &amp; Obra en Seco</div></div>
+    <div class="footer-brand op-c"><div class="footer-brand-title">INTERIORISMO</div><div class="footer-brand-desc">OP Studio &mdash; Diseno &amp; Muebles a Medida</div></div>
+    <div class="footer-brand retys-c"><div class="footer-brand-title">DOMOTICA</div><div class="footer-brand-desc">RETYS &mdash; Ingenieria &amp; Casas Inteligentes</div></div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-legal">&copy; 2026 ARQ-TECH Argentina &mdash; Cordoba, Argentina</span>
+    <span class="footer-tag">La evolucion de la vivienda</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CANVAS ENGINE — SOFI / OP / RETYS WORLDS
+// ═══════════════════════════════════════════════════
+const canvas = document.getElementById('bg-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, t = 0;
+let world = 'sofi';
+let tA = {sofi:1, op:0, retys:0};
+let cA = {sofi:0, op:0, retys:0};
+const lerp = (a,b,s) => a+(b-a)*s;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const rnd = (a,b) => a+Math.random()*(b-a);
+const ease = t => t<.5?2*t*t:1-(-2*t+2)**2/2;
+
+function resize(){
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  buildAll();
+}
+window.addEventListener('resize', resize);
+
+// ─── WORLD 1: SOFI ─────────────────────────────────
+let SF = {};
+function buildSofi(){
+  SF = {
+    t:0,
+    dust: Array.from({length:70},()=>({x:rnd(.05,.55),y:rnd(.3,.95),vx:rnd(-.001,.001),vy:rnd(-.002,-.0005),sz:rnd(.4,2.2),ph:rnd(0,6.28),life:rnd(0,1)})),
+    annotations:[
+      {x:.70,y:.20,text:'> Acero Galvanizado C-89',ph:0,len:23},
+      {x:.68,y:.34,text:'> Panel OSB 12mm',ph:2.5,len:16},
+      {x:.70,y:.48,text:'> Membrana Hidrofuga',ph:5,len:20},
+      {x:.68,y:.62,text:'> Revestimiento Ext.',ph:7.5,len:19},
+    ],
+    xPh:0,
+    nodes: Array.from({length:28},()=>({x:rnd(.04,.58),y:rnd(.12,.88),ph:rnd(0,6.28),sp:rnd(.018,.05),on:Math.random()>.45})),
+    layerIdx:0, layerPh:0,
+    // Pencil draw animation for dimension lines
+    dimPh:0,
+  };
+}
+
+function drawSofi(a){
+  if(a<.01)return;
+  ctx.save(); ctx.globalAlpha = a;
+  SF.t+=.007; SF.xPh+=.015; SF.dimPh+=.009;
+  SF.layerPh+=.009;
+  if(SF.layerPh>6.28){SF.layerPh=0; SF.layerIdx=(SF.layerIdx+1)%5}
+  const lG=(Math.sin(SF.layerPh)+1)/2;
+  const sc = Math.min(W,H)*.00265, cx=W*.43, cy=H*.52;
+
+  const cycle = SF.t % (Math.PI*9);
+  let ef=0;
+  if(cycle<Math.PI*.5) ef=0;
+  else if(cycle<Math.PI*3) ef=ease(clamp((cycle-Math.PI*.5)/(Math.PI*2.5),0,1));
+  else if(cycle<Math.PI*4.5) ef=1;
+  else if(cycle<Math.PI*7) ef=ease(clamp(1-(cycle-Math.PI*4.5)/(Math.PI*2.5),0,1));
+
+  function iso(gx,gy,gz){return{x:cx+(gx-gy)*sc*16.5,y:cy+(gx+gy)*sc*8.8-gz*sc*14.5}}
+
+  const LAYERS=[
+    {label:'Cimientos',    zB:0,  zT:.65, col:'rgba(160,80,20,',  wc:'rgba(200,110,40,', solid:true},
+    {label:'Steel Frame',  zB:.65,zT:7.2, col:'rgba(210,125,55,', wc:'rgba(255,160,80,', columns:true},
+    {label:'Cerramientos', zB:.65,zT:6.8, col:'rgba(178,138,88,', wc:'rgba(215,175,115,',hollow:true},
+    {label:'Cubierta',     zB:6.8,zT:7.4, col:'rgba(148,90,42,',  wc:'rgba(192,120,60,', solid:true},
+    {label:'Terminaciones',zB:.65,zT:6.8, col:'rgba(228,188,128,',wc:'rgba(245,215,170,',hollow:true,thin:.12},
+  ];
+  const fp = [[0,0],[8,0],[8,6],[0,6]];
+
+  LAYERS.forEach((layer,i)=>{
+    const isHL = i===SF.layerIdx;
+    const floatZ = ef*i*5;
+    const floatY = ef*i*(-20);
+    const bA = isHL ? .5+lG*.28 : .25;
+    const sh = .025*Math.sin(SF.t*1.7+i*.8);
+    ctx.save(); ctx.translate(0,floatY);
+
+    if(layer.columns){
+      const cols = [[.85,.85],[7.15,.85],[7.15,5.15],[.85,5.15]];
+      cols.forEach(([gx,gy])=>{
+        const bot=iso(gx,gy,layer.zB+floatZ), top=iso(gx,gy,layer.zT+floatZ);
+        if(isHL){
+          ctx.strokeStyle=layer.wc+(lG*.4)+')'; ctx.lineWidth=Math.max(5,sc*6); ctx.lineCap='round';
+          ctx.beginPath();ctx.moveTo(bot.x,bot.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+        }
+        ctx.strokeStyle=layer.wc+(bA+.2)+')'; ctx.lineWidth=Math.max(1.5,sc*1.7); ctx.lineCap='butt';
+        ctx.beginPath();ctx.moveTo(bot.x,bot.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+        ctx.fillStyle=layer.wc+(isHL?.85:.65)+')';
+        ctx.beginPath();ctx.arc(top.x,top.y,sc*3.2,0,Math.PI*2);ctx.fill();
+        if(isHL){ctx.fillStyle=layer.wc+(lG*.25)+')';ctx.beginPath();ctx.arc(top.x,top.y,sc*3.2+9*lG,0,Math.PI*2);ctx.fill()}
+      });
+      // Beams
+      [[.85,.85,7.15,.85],[.85,5.15,7.15,5.15],[.85,.85,.85,5.15],[7.15,.85,7.15,5.15]].forEach(([x1,y1,x2,y2])=>{
+        [layer.zB+.6,layer.zT*.5,layer.zT-.6].forEach(zh=>{
+          const p1=iso(x1,y1,zh+floatZ),p2=iso(x2,y2,zh+floatZ);
+          ctx.strokeStyle=layer.wc+(bA*.45)+')'; ctx.lineWidth=.75;
+          ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+        });
+      });
+      ctx.strokeStyle=layer.wc+(bA*.2)+')'; ctx.lineWidth=.45; ctx.setLineDash([3,8]);
+      [[.85,.85,7.15,5.15],[7.15,.85,.85,5.15]].forEach(([x1,y1,x2,y2])=>{
+        const mz=(layer.zB+layer.zT)/2;
+        const p1=iso(x1,y1,mz+floatZ),p2=iso(x2,y2,mz+floatZ);
+        ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    } else if(layer.hollow){
+      const shrink = layer.thin||.28;
+      [fp,[[shrink,shrink],[8-shrink,shrink],[8-shrink,6-shrink],[shrink,6-shrink]]].forEach((poly,pi)=>{
+        for(let j=0;j<poly.length;j++){
+          const a2=poly[j],b2=poly[(j+1)%poly.length];
+          const tl=iso(a2[0],a2[1],layer.zT+floatZ),tr=iso(b2[0],b2[1],layer.zT+floatZ);
+          const bl=iso(a2[0],a2[1],layer.zB+floatZ),br=iso(b2[0],b2[1],layer.zB+floatZ);
+          const wA=isHL?bA+.14:bA*.55;
+          ctx.fillStyle=layer.col+(wA*.22)+')'; ctx.strokeStyle=layer.wc+(wA)+')'; ctx.lineWidth=pi===0?.85:.45;
+          ctx.beginPath();ctx.moveTo(tl.x,tl.y);ctx.lineTo(tr.x,tr.y);ctx.lineTo(br.x,br.y);ctx.lineTo(bl.x,bl.y);ctx.closePath();ctx.fill();ctx.stroke();
+        }
+      });
+    } else {
+      const top2=fp.map(p=>iso(p[0],p[1],layer.zT+floatZ));
+      const bot2=fp.map(p=>iso(p[0],p[1],layer.zB+floatZ));
+      const df=(corners,fa)=>{ctx.beginPath();corners.forEach((c,ci)=>ci?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y));ctx.closePath();ctx.fill();ctx.stroke()};
+      ctx.fillStyle=layer.col+(isHL?bA+.14:bA*.75)+')'; ctx.strokeStyle=layer.wc+(isHL?bA+.32:bA)+')'; ctx.lineWidth=.9;
+      df(top2); ctx.fillStyle=layer.col+(bA*.45)+')'; ctx.strokeStyle=layer.wc+(bA*.62)+')'; ctx.lineWidth=.55; df(bot2);
+      fp.forEach((p,pi)=>{const t2=top2[pi],b2=bot2[pi];ctx.strokeStyle=layer.wc+(bA*.45)+')';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(t2.x,t2.y);ctx.lineTo(b2.x,b2.y);ctx.stroke()});
+    }
+
+    if(ef>.22){
+      const la=clamp((ef-.22)/.4,0,1);
+      const lp=iso(9.4,3,(layer.zB+layer.zT)/2+floatZ),lp2=iso(7.9,3,(layer.zB+layer.zT)/2+floatZ);
+      ctx.globalAlpha=a*la*(isHL?.62:.32);
+      ctx.strokeStyle=layer.wc+'.55)'; ctx.lineWidth=.45; ctx.setLineDash([3,6]);
+      ctx.beginPath();ctx.moveTo(lp2.x,lp2.y);ctx.lineTo(lp.x+8,lp.y);ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=layer.wc+'.85)';
+      ctx.font=(isHL?'600 ':'300 ')+Math.max(8,sc*3.7)+'px Space Grotesk,sans-serif';
+      ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(layer.label,lp.x+12,lp.y);
+    }
+    ctx.restore();
+  });
+
+  // X-ray glow
+  const xA = Math.pow(Math.max(0,Math.sin(SF.xPh*.35)),4)*.14;
+  if(xA>.01){
+    ctx.globalAlpha=a*xA;
+    const xg=ctx.createRadialGradient(cx,cy,0,cx,cy,H*.45);
+    xg.addColorStop(0,'rgba(255,155,70,.28)'); xg.addColorStop(1,'transparent');
+    ctx.fillStyle=xg; ctx.fillRect(0,0,W,H);
+  }
+
+  // Typewriter annotations
+  SF.annotations.forEach(ann=>{
+    ann.ph+=.014;
+    const chars=Math.floor((Math.sin(ann.ph*.28)+1)/2*ann.len);
+    const shown=ann.text.slice(0,chars);
+    if(!shown)return;
+    ctx.globalAlpha=a*.21; ctx.fillStyle='rgba(255,158,72,1)';
+    ctx.font='300 '+Math.max(7,W*.0088)+'px DM Mono,monospace';
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(shown,ann.x*W,ann.y*H);
+    if(chars<ann.len&&Math.sin(ann.ph*8)>.35){
+      const tw=ctx.measureText(shown).width;
+      ctx.globalAlpha=a*.35; ctx.fillRect(ann.x*W+tw+2,ann.y*H-5.5,1,11);
+    }
+  });
+
+  // Dust particles
+  SF.dust.forEach(d=>{
+    d.x+=d.vx; d.y+=d.vy; d.ph+=.038; d.life+=.0045;
+    if(d.life>1){d.life=0;d.x=rnd(.08,.52);d.y=rnd(.65,.92)}
+    ctx.globalAlpha=a*Math.sin(d.life*Math.PI)*.16;
+    ctx.fillStyle='rgba(200,110,40,1)';
+    ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.sz,0,Math.PI*2);ctx.fill();
+  });
+
+  // Animated pencil dimension line
+  const dProg = (Math.sin(SF.dimPh*.38)+1)/2;
+  const dl1=iso(-2.2,3,0),dl2=iso(-2.2,3,7.5);
+  ctx.globalAlpha=a*.12; ctx.strokeStyle='rgba(212,98,42,1)'; ctx.lineWidth=.7; ctx.setLineDash([4,10]);
+  const dmx=dl1.x+(dl2.x-dl1.x)*dProg, dmy=dl1.y+(dl2.y-dl1.y)*dProg;
+  ctx.beginPath();ctx.moveTo(dl1.x,dl1.y);ctx.lineTo(dmx,dmy);ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(dl1.x-5,dl1.y);ctx.lineTo(dl1.x+5,dl1.y);ctx.stroke();
+  if(dProg>.92){ctx.beginPath();ctx.moveTo(dl2.x-5,dl2.y);ctx.lineTo(dl2.x+5,dl2.y);ctx.stroke()}
+  ctx.globalAlpha=a*.22; ctx.fillStyle='rgba(255,138,76,1)';
+  ctx.font='400 '+Math.max(8,Math.min(W,H)*.011)+'px DM Mono,monospace';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  if(dProg>.5)ctx.fillText('7.00 m',(dl1.x+dmx)/2-7,(dl1.y+dmy)/2);
+
+  // Grid nodes
+  SF.nodes.forEach(n=>{
+    n.ph+=n.sp;
+    const gA=n.on?.11+.06*Math.sin(n.ph):.04;
+    ctx.globalAlpha=a*gA; ctx.strokeStyle='rgba(212,98,42,1)'; ctx.lineWidth=.45;
+    ctx.beginPath();ctx.arc(n.x*W,n.y*H,2.8+Math.sin(n.ph)*1.2,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='rgba(212,98,42,1)'; ctx.globalAlpha=a*gA*.65;
+    ctx.beginPath();ctx.arc(n.x*W,n.y*H,.9,0,Math.PI*2);ctx.fill();
+    if(Math.random()<.0008)n.on=!n.on;
+  });
+
+  // Dot grid
+  ctx.globalAlpha=a*.055; ctx.fillStyle='rgba(212,98,42,1)';
+  const gs=Math.max(24,Math.min(46,W/22));
+  for(let x=gs;x<W;x+=gs)for(let y=gs;y<H;y+=gs){ctx.beginPath();ctx.arc(x,y,.65,0,Math.PI*2);ctx.fill()}
+
+  // Corner marks
+  [[.03,.05],[.97,.05],[.03,.97],[.97,.97]].forEach(([fx,fy])=>{
+    const px=fx*W,py=fy*H,sz=13;
+    ctx.globalAlpha=a*.09; ctx.strokeStyle='rgba(212,98,42,1)'; ctx.lineWidth=.9;
+    ctx.beginPath();ctx.moveTo(px-sz,py);ctx.lineTo(px,py);ctx.lineTo(px,py-sz);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px+sz,py);ctx.lineTo(px,py);ctx.lineTo(px,py+sz);ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
+// ─── WORLD 2: OP ───────────────────────────────────
+let OP = {};
+function buildOp(){
+  OP={
+    t:0, scanLine:0,
+    furnitures:[
+      {name:'Sofa',   pts:[[.7,1.1],[4.3,1.1],[4.3,2.9],[.7,2.9]], h:.85, col:'rgba(184,146,74,',  arrive:0,   ph:0},
+      {name:'Mesa',   pts:[[1.7,3.2],[3.9,3.2],[3.9,4.9],[1.7,4.9]],h:.52, col:'rgba(152,112,52,', arrive:.9,  ph:.8},
+      {name:'Cama',   pts:[[5,.3],[8.7,.3],[8.7,4],[5,4]],          h:.62, col:'rgba(200,160,88,',  arrive:1.6, ph:1.6},
+      {name:'Lampara',pts:[[.3,3.8],[1.1,3.8],[1.1,4.5],[.3,4.5]],  h:2.9, col:'rgba(230,195,118,', arrive:2.3, ph:2.4},
+      {name:'Alfombra',pts:[[.5,.9],[4.8,.9],[4.8,3.3],[.5,3.3]],   h:.03, col:'rgba(140,100,45,',  arrive:.2,  ph:3.2},
+    ],
+    swatches:[
+      {c:'#C9A96E',x:.84,y:.16,ph:0,  sp:.011},{c:'#8B6040',x:.90,y:.28,ph:1,  sp:.009},
+      {c:'#D4B896',x:.80,y:.40,ph:2,  sp:.010},{c:'#6B4F3A',x:.88,y:.52,ph:3,  sp:.008},
+      {c:'#E8D5B7',x:.82,y:.64,ph:4,  sp:.007},{c:'#A67C52',x:.87,y:.76,ph:5,  sp:.012},
+    ],
+    mLines:[{y:.27,label:'3.20 m',ph:0},{y:.50,label:'4.80 m',ph:3.5},{y:.72,label:'2.40 m',ph:7}],
+    matPts: Array.from({length:85},()=>({x:rnd(.04,.56),y:rnd(.14,.88),sz:rnd(.4,2.1),ph:rnd(0,6.28),sp:rnd(.02,.05),col:['rgba(184,146,74,','rgba(152,112,52,','rgba(200,160,88,'][Math.floor(rnd(0,3))]})),
+  };
+}
+function drawIso(x,y,w,h,d,fill,stk,ga){
+  ctx.globalAlpha=ga;ctx.fillStyle=fill;
+  ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w,y+d);ctx.lineTo(x+w/2,y+d*2);ctx.lineTo(x,y+d);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=stk;ctx.lineWidth=.65;ctx.stroke();
+  ctx.globalAlpha=ga*.62;ctx.fillStyle=fill;
+  ctx.beginPath();ctx.moveTo(x+w,y+d);ctx.lineTo(x+w,y+d+h);ctx.lineTo(x+w/2,y+d*2+h);ctx.lineTo(x+w/2,y+d*2);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.globalAlpha=ga*.42;ctx.fillStyle=fill;
+  ctx.beginPath();ctx.moveTo(x,y+d);ctx.lineTo(x+w/2,y+d*2);ctx.lineTo(x+w/2,y+d*2+h);ctx.lineTo(x,y+d+h);ctx.closePath();ctx.fill();ctx.stroke();
+}
+function drawOp(a){
+  if(a<.01)return;
+  ctx.save();ctx.globalAlpha=a;
+  OP.t+=.006;
+  const sc=Math.min(W,H)*.00255,cx=W*.46,cy=H*.52;
+  function iso(gx,gy,gz){return{x:cx+(gx-gy)*sc*16.5,y:cy+(gx+gy)*sc*8.8-gz*sc*14.5}}
+
+  // Perspective floor
+  const vp={x:W*.5,y:H*.35};
+  ctx.strokeStyle='rgba(184,146,74,.052)';ctx.lineWidth=.45;
+  for(let i=0;i<=14;i++){const bx=W*(.08+i/14*.82);ctx.beginPath();ctx.moveTo(bx,H*.93);ctx.lineTo(vp.x,vp.y);ctx.stroke()}
+  for(let i=0;i<=10;i++){const y=H*(.35+i/10*.58);ctx.beginPath();ctx.moveTo(W*.07,y);ctx.lineTo(W*.91,y);ctx.stroke()}
+
+  // Back walls
+  [[0,0,0,6],[0,0,9,0]].forEach(([x1,y1,x2,y2])=>{
+    const h2=4.6;
+    const a2=iso(x1,y1,0),b2=iso(x2,y2,0),a3=iso(x1,y1,h2),b3=iso(x2,y2,h2);
+    ctx.fillStyle='rgba(184,146,74,.032)';ctx.strokeStyle='rgba(184,146,74,.085)';ctx.lineWidth=.65;
+    ctx.beginPath();ctx.moveTo(a2.x,a2.y);ctx.lineTo(b2.x,b2.y);ctx.lineTo(b3.x,b3.y);ctx.lineTo(a3.x,a3.y);ctx.closePath();ctx.fill();ctx.stroke();
+    const ba=iso(x1,y1,.1),bb=iso(x2,y2,.1);
+    ctx.strokeStyle='rgba(184,146,74,.14)';ctx.lineWidth=.9;
+    ctx.beginPath();ctx.moveTo(ba.x,ba.y);ctx.lineTo(bb.x,bb.y);ctx.stroke();
+  });
+
+  // Floor slab
+  const fp2=[[0,0],[9,0],[9,6],[0,6]].map(p=>iso(p[0],p[1],0));
+  ctx.fillStyle='rgba(184,146,74,.048)';ctx.strokeStyle='rgba(184,146,74,.11)';ctx.lineWidth=.85;
+  ctx.beginPath();fp2.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.stroke();
+
+  // Furniture
+  OP.furnitures.forEach(f=>{
+    f.ph+=.007;
+    const appear=ease(clamp((OP.t-f.arrive*1.15)/1.9,0,1));
+    if(appear<.01)return;
+    const fy=Math.sin(f.ph)*.007;
+    const p0=iso(f.pts[0][0],f.pts[0][1],f.h+(fy||0));
+    const pw2=(iso(f.pts[1][0],f.pts[1][1],f.h).x-p0.x);
+    const ph3=Math.abs(iso(f.pts[0][0],f.pts[0][1],f.h).y-iso(f.pts[2][0],f.pts[2][1],f.h).y);
+    drawIso(p0.x,p0.y-ph3/2,pw2,f.h*sc*13,ph3*.34,f.col+'0.15)',f.col+'0.42)',a*appear);
+    const mid=iso((f.pts[0][0]+f.pts[2][0])/2,(f.pts[0][1]+f.pts[2][1])/2,f.h+.45+(fy||0));
+    ctx.globalAlpha=a*appear*.25;ctx.fillStyle=f.col+'0.85)';
+    ctx.font='500 '+Math.max(7,sc*3)+'px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(f.name,mid.x,mid.y);
+  });
+
+  // Swatches
+  OP.swatches.forEach(sw=>{
+    sw.ph+=sw.sp;
+    const fy2=Math.sin(sw.ph)*.017;
+    const px=sw.x*W,py=(sw.y+fy2)*H,r=10+3*Math.sin(sw.ph*.65);
+    ctx.globalAlpha=a*(0.2+.1*Math.sin(sw.ph));ctx.fillStyle=sw.c;
+    ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=sw.c;ctx.lineWidth=.55;ctx.globalAlpha=a*.08;
+    ctx.beginPath();ctx.arc(px,py,r+4.5,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle=sw.c;ctx.lineWidth=.45;ctx.globalAlpha=a*.07;
+    ctx.beginPath();ctx.moveTo(px+r,py);ctx.lineTo(px+r+22,py);ctx.stroke();
+    ctx.globalAlpha=a*.14;ctx.fillStyle=sw.c;
+    ctx.font='9px DM Mono,monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(sw.c,px+r+6,py);
+  });
+
+  // Material noise
+  OP.matPts.forEach(pt=>{
+    pt.ph+=pt.sp;
+    ctx.globalAlpha=a*Math.sin(pt.ph)*Math.cos(pt.ph*.65)*.5*.075+.01;
+    ctx.fillStyle=pt.col+'1)';ctx.beginPath();ctx.arc(pt.x*W,pt.y*H,pt.sz,0,Math.PI*2);ctx.fill();
+  });
+
+  // Measurement lines
+  OP.mLines.forEach(ml=>{
+    ml.ph+=.0075;
+    const prog=(Math.sin(ml.ph)+1)/2;
+    const y=ml.y*H,x1=W*.055,x2=W*.53;
+    ctx.globalAlpha=a*(0.06+.035*Math.sin(ml.ph*.5));
+    ctx.strokeStyle='rgba(184,146,74,1)';ctx.lineWidth=.65;ctx.setLineDash([6,12]);
+    ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1+(x2-x1)*prog,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(x1,y-5);ctx.lineTo(x1,y+5);ctx.stroke();
+    if(prog>.94){ctx.beginPath();ctx.moveTo(x2,y-5);ctx.lineTo(x2,y+5);ctx.stroke()}
+    ctx.globalAlpha=a*(0.12+.04*Math.sin(ml.ph));ctx.fillStyle='rgba(232,200,122,1)';
+    ctx.font=Math.max(8,W*.011)+'px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='bottom';
+    if(prog>.38)ctx.fillText(ml.label,(x1+(x1+(x2-x1)*prog))/2,y-7);
+  });
+
+  // Scan line
+  OP.scanLine=(OP.scanLine+.0028)%1;
+  ctx.globalAlpha=a*.038;ctx.strokeStyle='rgba(232,200,122,1)';ctx.lineWidth=.9;
+  ctx.setLineDash([8,24]);ctx.beginPath();ctx.moveTo(0,H*(.14+OP.scanLine*.74));ctx.lineTo(W,H*(.14+OP.scanLine*.74));ctx.stroke();ctx.setLineDash([]);
+
+  // Ruler
+  ctx.globalAlpha=a*.092;ctx.strokeStyle='rgba(184,146,74,1)';ctx.lineWidth=.55;
+  for(let i=0;i<9;i++){
+    const y=H*(.13+i*.088);ctx.beginPath();ctx.moveTo(W*.03,y);ctx.lineTo(W*.052+(i%2)*5,y);ctx.stroke();
+    if(i%2===0){ctx.fillStyle='rgba(184,146,74,1)';ctx.font='8px DM Mono,monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(i+'m',W*.058,y)}
+  }
+  ctx.restore();
+}
+
+// ─── WORLD 3: RETYS ────────────────────────────────
+let RT = {};
+function buildRetys(){
+  const nc=Math.min(18,Math.floor(W/52));
+  const nodes=Array.from({length:nc},()=>({x:rnd(.1,.9),y:rnd(.1,.9),type:'WSLCTH'[Math.floor(rnd(0,6))],ph:rnd(0,6.28),sp:rnd(.015,.028),pR:rnd(0,16),on:Math.random()>.3,sz:rnd(3.8,6.2)}));
+  const edges=[];
+  nodes.forEach((a,i)=>nodes.forEach((b,j)=>{if(i>=j)return;if(Math.hypot(a.x-b.x,a.y-b.y)<.285)edges.push({a:i,b:j,ph:rnd(0,6.28)})}));
+  const pkts=Array.from({length:Math.min(15,edges.length)},(_,i)=>({edge:i%Math.max(1,edges.length),t:rnd(0,1),sp:rnd(.006,.011)}));
+  const leds=Array.from({length:42},()=>({x:rnd(.6,.95),y:rnd(.04,.52),r:rnd(1.4,3.1),ph:rnd(0,6.28),sp:rnd(.042,.1),hue:[140,160,120,180,100,85,200][Math.floor(rnd(0,7))],sat:rnd(55,78),lit:rnd(46,62)}));
+  const traces=Array.from({length:12},(_,i)=>({x1:rnd(.03,.46),y1:.06+i*.078,len:rnd(.2,.52),ph:rnd(0,6.28),prog:rnd(0,1)}));
+  const rooms=[
+    {label:'Living',     pts:[[.07,.10],[.44,.10],[.44,.42],[.07,.42]],col:'rgba(42,107,74,'},
+    {label:'Cocina',     pts:[[.07,.44],[.28,.44],[.28,.64],[.07,.64]],col:'rgba(42,160,74,'},
+    {label:'Dormitorio', pts:[[.45,.10],[.70,.10],[.70,.41],[.45,.41]],col:'rgba(42,107,110,'},
+    {label:'Bano',       pts:[[.30,.44],[.44,.44],[.44,.64],[.30,.64]],col:'rgba(42,80,74,'},
+    {label:'Estudio',    pts:[[.45,.43],[.70,.43],[.70,.66],[.45,.66]],col:'rgba(42,130,80,'},
+  ];
+  RT={nodes,edges,pkts,leds,traces,rooms,scanA:0,roomIdx:0,roomPh:0,wifiPh:0};
+}
+function drawRetys(a){
+  if(a<.01)return;
+  ctx.save();ctx.globalAlpha=a;
+  RT.scanA+=.011; RT.wifiPh+=.04; RT.roomPh+=.011;
+  if(RT.roomPh>6.28){RT.roomPh=0;RT.roomIdx=(RT.roomIdx+1)%RT.rooms.length}
+
+  // Rooms
+  RT.rooms.forEach((rm,ri)=>{
+    const isP=ri===RT.roomIdx;
+    const pw2=(Math.sin(RT.roomPh)+1)/2;
+    const [x1,y1]=rm.pts[0],[x2,y2]=rm.pts[2];
+    const px=x1*W,py=y1*H,rw=(x2-x1)*W,rh=(y2-y1)*H;
+    ctx.globalAlpha=a*(isP?.1+pw2*.12:.033);ctx.fillStyle=rm.col+'1)';ctx.fillRect(px,py,rw,rh);
+    ctx.globalAlpha=a*(isP?.42+pw2*.25:.095);ctx.strokeStyle=rm.col+'1)';ctx.lineWidth=isP?1.2:.55;ctx.strokeRect(px,py,rw,rh);
+    ctx.globalAlpha=a*(isP?.5+pw2*.18:.13);ctx.fillStyle=rm.col+'1)';
+    ctx.font=(isP?'600 ':'400 ')+Math.max(8,W*.012)+'px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(rm.label,(x1+x2)/2*W,(y1+y2)/2*H);
+    if(isP&&pw2>.6){
+      ctx.globalAlpha=a*pw2*.07;
+      const grd=ctx.createLinearGradient(px,py,px+rw,py+rh);
+      grd.addColorStop(0,rm.col+'0)');grd.addColorStop(.5,rm.col+'1)');grd.addColorStop(1,rm.col+'0)');
+      ctx.fillStyle=grd;ctx.fillRect(px,py,rw,rh);
+    }
+  });
+
+  // WiFi
+  const wx=RT.rooms[0].pts[0][0]*W+30,wy=RT.rooms[0].pts[0][1]*H+30;
+  [1,2,3].forEach(ring=>{
+    const r=ring*20+Math.sin(RT.wifiPh-ring*.7)*7;
+    ctx.globalAlpha=a*Math.max(0,Math.sin(RT.wifiPh-ring*.5))*.17;
+    ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=.75;
+    ctx.beginPath();ctx.arc(wx,wy,r,0,Math.PI*2);ctx.stroke();
+  });
+  ctx.globalAlpha=a*.38;ctx.fillStyle='rgba(74,202,138,1)';ctx.beginPath();ctx.arc(wx,wy,3.8,0,Math.PI*2);ctx.fill();
+
+  // Traces
+  RT.traces.forEach(tr=>{
+    tr.ph+=.011;tr.prog=(tr.prog+.005)%1.55;
+    const prog=Math.min(tr.prog,1),gw=(Math.sin(tr.ph)+1)/2;
+    const x1=tr.x1*W,y=tr.y1*H,x2=(tr.x1+tr.len)*W;
+    ctx.globalAlpha=a*.048;ctx.strokeStyle='#2A6B4A';ctx.lineWidth=.88;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+    ctx.globalAlpha=a*(0.095+.08*gw);ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1+(x2-x1)*prog,y);ctx.stroke();
+    ctx.globalAlpha=a*.13;ctx.fillStyle='#4ACA8A';ctx.beginPath();ctx.arc(x1,y,1.9,0,Math.PI*2);ctx.fill();
+    if(prog>.95){ctx.beginPath();ctx.arc(x2,y,1.9,0,Math.PI*2);ctx.fill()}
+  });
+
+  // Edges
+  RT.edges.forEach(e=>{
+    e.ph+=.009;
+    const na=RT.nodes[e.a],nb=RT.nodes[e.b];
+    const gw=(Math.sin(e.ph)+1)/2;
+    ctx.globalAlpha=a*(0.048+.038*gw);ctx.strokeStyle='rgba(42,107,74,.88)';ctx.lineWidth=.68;
+    ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);ctx.stroke();
+  });
+
+  // Packets
+  RT.pkts.forEach(pk=>{
+    pk.t+=pk.sp;
+    if(pk.t>1){pk.t=0;pk.edge=Math.floor(rnd(0,RT.edges.length))}
+    const e=RT.edges[pk.edge];if(!e)return;
+    const na=RT.nodes[e.a],nb=RT.nodes[e.b];
+    const px=na.x*W+(nb.x*W-na.x*W)*pk.t,py=na.y*H+(nb.y*H-na.y*H)*pk.t;
+    ctx.globalAlpha=a*(0.28+.22*Math.sin(pk.t*Math.PI));ctx.fillStyle='#4ACA8A';ctx.beginPath();ctx.arc(px,py,2.4,0,Math.PI*2);ctx.fill();
+    const tx=na.x*W+(nb.x*W-na.x*W)*Math.max(0,pk.t-.09),ty=na.y*H+(nb.y*H-na.y*H)*Math.max(0,pk.t-.09);
+    ctx.globalAlpha=a*.055;ctx.strokeStyle='rgba(74,202,138,.5)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px,py);ctx.stroke();
+  });
+
+  // Nodes
+  RT.nodes.forEach(n=>{
+    n.ph+=n.sp;
+    if(n.pR<19&&n.on)n.pR+=.4;else if(n.pR>=19)n.pR=0;
+    const gw=(Math.sin(n.ph)+1)/2,px=n.x*W,py=n.y*H;
+    if(n.on&&n.pR>0){ctx.globalAlpha=a*.16*(1-n.pR/19);ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,n.pR,0,Math.PI*2);ctx.stroke()}
+    ctx.globalAlpha=a*(0.06+.04*gw);ctx.fillStyle=n.on?'rgba(74,202,138,1)':'rgba(42,107,74,1)';ctx.beginPath();ctx.arc(px,py,n.sz+4.5,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*(0.26+.14*gw);ctx.fillStyle=n.on?'rgba(74,202,138,1)':'rgba(42,107,74,1)';ctx.beginPath();ctx.arc(px,py,n.sz,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*(0.48+.2*gw);ctx.strokeStyle=n.on?'#4ACA8A':'#2A6B4A';ctx.lineWidth=.95;ctx.beginPath();ctx.arc(px,py,n.sz,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=a*.3;ctx.fillStyle='#fff';ctx.font='700 '+(n.sz*.85)+'px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.type,px,py+.5);
+  });
+
+  // LEDs
+  RT.leds.forEach(led=>{
+    led.ph+=led.sp;
+    const gw2=(Math.sin(led.ph)+1)/2,r2=led.r*(.62+.38*gw2);
+    ctx.globalAlpha=a*(0.13+.24*gw2);ctx.fillStyle='hsla('+led.hue+','+led.sat+'%,'+led.lit+'%,1)';ctx.beginPath();ctx.arc(led.x*W,led.y*H,r2,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*gw2*.045;ctx.fillStyle='hsla('+led.hue+','+led.sat+'%,'+led.lit+'%,1)';ctx.beginPath();ctx.arc(led.x*W,led.y*H,r2*3.2,0,Math.PI*2);ctx.fill();
+  });
+
+  // Security cam
+  const scx=W*.8,scy=H*.78,scr=Math.min(W,H)*.09;
+  ctx.globalAlpha=a*.042;ctx.strokeStyle='#4ACA8A';ctx.lineWidth=.75;ctx.beginPath();ctx.arc(scx,scy,scr,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=a*.085;ctx.fillStyle='rgba(74,202,138,.12)';ctx.beginPath();ctx.moveTo(scx,scy);ctx.arc(scx,scy,scr,RT.scanA-.38,RT.scanA);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=a*.11;ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(scx,scy);ctx.lineTo(scx+Math.cos(RT.scanA)*scr,scy+Math.sin(RT.scanA)*scr);ctx.stroke();
+  ctx.globalAlpha=a*.38;ctx.fillStyle='#4ACA8A';ctx.beginPath();ctx.arc(scx,scy,2.8,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=a*.1;ctx.fillStyle='#4ACA8A';ctx.font='8.5px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('CAM-01',scx,scy+scr+5);
+
+  ctx.restore();
+}
+
+// ─── RENDER ────────────────────────────────────────
+function render(){
+  ctx.clearRect(0,0,W,H); t+=.008;
+  ['sofi','op','retys'].forEach(w=>{cA[w]=lerp(cA[w],tA[w],.038)});
+  drawSofi(cA.sofi); drawOp(cA.op); drawRetys(cA.retys);
+  const sf=clamp(window.scrollY/(window.innerHeight*1.1),0,.74);
+  document.getElementById('stage').style.opacity=clamp(1-sf*.65,.22,1);
+  requestAnimationFrame(render);
+}
+function buildAll(){buildSofi();buildOp();buildRetys()}
+
+// ─── UI ────────────────────────────────────────────
+const WORLD_NAMES={sofi:'Construccion',op:'Interiorismo',retys:'Domotica'};
+
+const PANELS = {
+  sofi: {
+    services: [{
+      icon:"&#128208;",
+      title:"Proyectos en Steel Framing",
+      body:"Diseno y ejecucion de viviendas, ampliaciones y locales comerciales con estructura de acero en frio. Rapidez, precision y menor costo por m2 que la mamposteria."
+    },{
+      icon:"&#128203;",
+      title:"Planos y Gestion Municipal",
+      body:"Tramitacion de permisos de obra, planos ejecutivos y memoria descriptiva. Todo listo para la municipalidad, sin que tengas que preocuparte."
+    },{
+      icon:"&#127968;",
+      title:"Ampliaciones y Refuncionalizacion",
+      body:"Suma metros cuadrados a tu casa existente o transforma espacios infrautilizados. Soluciones industrializadas que minimizan el tiempo de obra."
+    },{
+      icon:"&#128187;",
+      title:"Cotizador Online + Render 3D",
+      body:"Visualiza tu proyecto antes de construir. Cotizacion personalizada y renders fotorrealistas para que tomes decisiones con informacion real.",
+      prox: true
+    },{
+      icon:"&#129309;",
+      title:"Obra Llave en Mano",
+      body:"Nos encargamos de todo: diseno, materiales, ejecucion y coordinacion con OP Studio y RETYS para que recibas tu espacio terminado al 100%."
+    },
+  ],
+    faqs: [{
+      q:"Tienen mejores precios que mueblerias?",
+      a:"Si. Al tener fabrica propia, eliminamos el margen de la muebleria. El cliente recibe producto de calidad superior a un precio que puede ser hasta un 35% menor que en locales comerciales"
+    },{
+      q:"Que incluye la asesoria?",
+      a:"Plano de distribucion, render 3D del ambiente, seleccion de telas, materiales y acabados, propuesta de iluminacion y acompanamiento hasta la entrega del mobiliario."
+    },{
+      q:"Disenan para todo el pais?",
+      a:"Si. La asesoria es 100% online. Los muebles a medida se fabrican en Cordoba y coordinamos la logistica de entrega."
+    },{
+      q:"Puedo integrar domotica con el diseno?",
+      a:"Absolutamente. Al disenar el living u otros ambientes, integramos escenas de iluminacion inteligente y audio con RETYS. El resultado es un espacio que se ve hermoso y se comporta de forma inteligente."
+    }
+  ]
+  },
+  op: {
+    services: [{
+      icon:"&#9999;&#65039",
+      title:"Asesoria Integral de Interiorismo",
+      body:"Plano de distribucion, seleccion de materiales, paleta de colores y asesoramiento completo. Todo lo que necesitas para transformar tu espacio con criterio profesional."
+    },{
+      icon:"&#128763;",
+      title:"Muebles a Medida &mdash; Fabrica Propia",
+      body:"Cocinas, placard, living a medida. Fabricacion directa sin muebleria intermediaria = hasta 35% de ahorro frente a precios de local. Calidad premium, precio justo."
+    },{
+      icon:"&#128421;&#65039;",
+      title:"Render 3D + Cotizador Interactivo",
+      body:"Visualiza tu espacio antes de gastar un peso. Render fotorrealista de tu ambiente con los muebles elegidos. Cotiza online, sin turnos ni esperas.",
+      prox: true
+    },{
+      icon:"&#128256;",
+      title:"Remodelacion de Departamentos",
+      body:"Transformamos departamentos estandar en espacios unicos. Coordinacion con obra, pintura, iluminacion y mobiliario en un solo proyecto gestionado."
+    },{
+      icon:"&#127760;",
+      title:"Servicio Online &mdash; Todo el Pais",
+      body:"Estas fuera de Cordoba? No es problema. Asesoramos de forma 100% digital con videollamadas, planos y renders compartidos."
+    },
+  ],
+    faqs: [{
+      q:"Tienen mejores precios que mueblerias?",
+      a:"Si. Al tener fabrica propia, eliminamos el margen de la muebleria. El cliente recibe producto de calidad superior a un precio que puede ser hasta un 35% menor que en locales comerciales."
+    },{
+      q:"Que incluye la asesoria?",
+      a:"Plano de distribucion, render 3D del ambiente, seleccion de telas, materiales y acabados, propuesta de iluminacion y acompanamiento hasta la entrega del mobiliario."
+    },{
+      q:"Disenan para todo el pais?",
+      a:"Si. La asesoria es 100% online. Los muebles a medida se fabrican en Cordoba y coordinamos la logistica de entrega."
+    },{
+      q:"Puedo integrar domotica con el diseno?",
+      a:"Absolutamente. Al disenar el living u otros ambientes, integramos escenas de iluminacion inteligente y audio con RETYS. El resultado es un espacio que se ve hermoso y se comporta de forma inteligente."
+    }
+  ]
+  },
+  retys: {
+    services: [{
+      icon:"&#128161;",
+      title:"Iluminacion Inteligente",
+      body:"Control total de la iluminacion por zonas, escenas y horarios. Ahorro energetico real + confort sin igual. Compatible con Apple Home, Google y Alexa."
+    },
+    {
+      icon:"&#128274;",
+      title:"Seguridad Residencial Inteligente",
+      body:"Camaras IP, sensores de movimiento, cerradura digital y alarmas integradas. Monitoreo 24/7 desde tu smartphone, desde cualquier parte del mundo."
+    },
+    {
+      icon:"&#127777;&#65039;",
+      title:"Climatizacion &amp; Confort Automatizado",
+      body:"Termostatos inteligentes y control centralizado de splits. La temperatura ideal te espera sin que tengas que hacer nada."
+    },
+    {
+      icon:"&#9889;",
+      title:"Proyectos Electricos &amp; Pre-instalacion",
+      body:"Ingenieria electrica completa para obras nuevas o existentes. Pre-instalacion durante la obra de Steel Framing para maxima eficiencia."
+    },
+    {
+      icon:"&#127925;",
+      title:"Audio &amp; Entretenimiento Integrado",
+      body:"Musica multiroom, home cinema y sonido ambiente sincronizados con la iluminacion. Una experiencia sensorial completa dentro de tu hogar."
+    },
+  ],
+    faqs: [{
+        q:"Se puede instalar en casa ya construida?",
+        a:"Si. RETYS instala sistemas inteligentes tanto en obras nuevas como en viviendas existentes. En casas ya construidas, usamos soluciones inalambricas que no requieren romper paredes."
+      },{
+        q:"Que plataformas son compatibles?",
+        a:"Trabajamos con los principales ecosistemas: Apple HomeKit, Google Home y Amazon Alexa. Todos los sistemas son controlables desde una sola app en tu smartphone."
+      },{
+        q:"Hay descuento si construyo con Sofia Bringas?",
+        a:"Si. Los clientes que construyen con Sofia Bringas obtienen un 10% de descuento en domotica RETYS, ademas de coordinar la pre-instalacion electrica desde el inicio de la obra."
+      },{
+        q:"Que pasa si tengo un problema tecnico?",
+        a:"Ofrecemos soporte tecnico post-venta y garantia en todos los equipos instalados. La mayoria de los problemas se resuelven de forma remota sin necesidad de visita."
+      },
+  ]
+  }
+};
+
+function renderPanel(panelId, data){
+  const panel = document.querySelector(`#${panelId}`);
+
+  const svcList = panel.querySelector('.svc-list');
+  const faqList = panel.querySelector('.faq-list');
+
+  svcList.innerHTML = '';
+  faqList.innerHTML = '';
+
+  data.services.forEach(s => {
+    svcList.innerHTML += svc(
+      s.icon,
+      s.title,
+      s.body,
+      s.prox
+    );
+  });
+
+  data.faqs.forEach(f => {
+    faqList.innerHTML += faq(
+      f.q,
+      f.a
+    );
+  });
+}
+
+renderPanel('sofi-panel',  PANELS['sofi']);
+
+function switchV(v, strip){
+  renderPanel(`${v}-panel`, PANELS[v]);
+  document.querySelectorAll('.v-strip').forEach(s=>{
+    s.classList.remove('active');
+    s.querySelector('.v-strip-progress').style.width='0';
+  });
+  strip.classList.add('active');
+  setTimeout(()=>{strip.querySelector('.v-strip-progress').style.width='100%'},50);
+  document.querySelectorAll('.v-panel').forEach(p=>p.classList.remove('visible'));
+  document.getElementById(v+'-panel').classList.add('visible');
+  if(world!==v){
+    world=v;
+    ['sofi','op','retys'].forEach(k=>tA[k]=0);
+    tA[v]=1;
+    const nwi=document.getElementById('nwi');
+    const nwiText=document.getElementById('nwi-text');
+    nwi.className='nav-world-indicator nwi-'+v;
+    nwiText.textContent=WORLD_NAMES[v];
+  }
+  setTimeout(()=>document.getElementById(v+'-panel').scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+function toggleFaq(btn){
+  const item=btn.parentElement;
+  const was=item.classList.contains('open');
+  btn.closest('.faq-wrap').querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!was)item.classList.add('open');
+}
+
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40));
+
+// Init progress bar on first strip
+document.addEventListener('DOMContentLoaded',()=>{
+  const firstStrip=document.querySelector('.v-strip.active');
+  if(firstStrip)setTimeout(()=>{firstStrip.querySelector('.v-strip-progress').style.width='100%'},200);
+});
+
+// Reveal
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*95)}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+document.querySelectorAll('a[href^="#"]')
+  .forEach(a=>a.addEventListener('click',e=>{
+    const tgt=document.querySelector(a.getAttribute('href'));
+    if(tgt){
+      e.preventDefault();
+      tgt.scrollIntoView({behavior:'smooth'})
+    }
+  })
+);
+
+resize(); render();
+</script>
+</body>
+</html>
